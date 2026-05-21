@@ -10,6 +10,9 @@ import {
   USER_REGISTER_REQUEST,
 } from '../sagas/actions';
 
+export const GOOGLE_LOGIN_SUCCESS =
+  'GOOGLE_LOGIN_SUCCESS';
+
 const INITIAL_STATE = {
   data: null,
   isLoading: false,
@@ -17,8 +20,12 @@ const INITIAL_STATE = {
   errorMessage: null,
 };
 
-export default function reducer(state = INITIAL_STATE, action) {
+export default function reducer(
+  state = INITIAL_STATE,
+  action,
+) {
   console.log(action.type);
+
   switch (action.type) {
     case USER_LOGIN_REQUEST:
       return {
@@ -41,7 +48,8 @@ export default function reducer(state = INITIAL_STATE, action) {
         data: null,
         isLoading: false,
         isError: true,
-        errorMessage: action.payload || 'Login failed',
+        errorMessage:
+          action.payload || 'Login failed',
       };
 
     case USER_REGISTER_REQUEST:
@@ -65,11 +73,21 @@ export default function reducer(state = INITIAL_STATE, action) {
         data: null,
         isLoading: false,
         isError: true,
-        errorMessage: action.payload || 'Register failed',
+        errorMessage:
+          action.payload ||
+          'Register failed',
       };
 
     case USER_LOGIN_RESET:
       return INITIAL_STATE;
+
+    case GOOGLE_LOGIN_SUCCESS:
+      return {
+        ...state,
+        data: action.payload,
+        isLoading: false,
+        isError: false,
+      };
 
     default:
       return state;
