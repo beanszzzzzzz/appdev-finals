@@ -1,5 +1,4 @@
-import { Image, Text, View } from 'react-native';
-import { IMG } from '../utils';
+import { Text, View } from 'react-native';
 
 const ProfileScreen = () => {
   return (
@@ -12,15 +11,6 @@ const ProfileScreen = () => {
         borderWidth: 3,
       }}
     >
-      <Image
-        source={{
-          uri: IMG.LOGO,
-        }}
-        style={{
-          width: 200,
-          height: 200,
-        }}
-      />
       <Text>ProfileScreen</Text>
     </View>
   );

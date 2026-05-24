@@ -20,7 +20,6 @@ const HomeScreen = () => {
       <Image
         source={{
           uri: IMG.LOGO,
-          // uri: 'https://www.chachinggroup.com/blog/wp-content/uploads/2016/07/logo-design-in-Thailand.jpg',
         }}
         style={{
           width: 200,

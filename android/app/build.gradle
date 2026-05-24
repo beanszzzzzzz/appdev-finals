@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.appdevsectionb"
+    namespace "com.delostrico"
     defaultConfig {
-        applicationId "com.appdevsectionb"
+        applicationId "com.delostrico"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

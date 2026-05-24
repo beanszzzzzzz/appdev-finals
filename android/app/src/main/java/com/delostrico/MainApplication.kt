@@ -1,4 +1,4 @@
-package com.appdevsectionb
+package com.delostrico
 
 import android.app.Application
 import com.facebook.react.PackageList
