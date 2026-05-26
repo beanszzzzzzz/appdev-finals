@@ -14,8 +14,6 @@ import { useDispatch } from 'react-redux';
 import { IMG, ROUTES } from '../utils';
 import { resetLogin } from '../app/reducers/auth';
 
-import PushNotification from 'react-native-push-notification';
-
 const HomeScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -30,15 +28,9 @@ const HomeScreen = () => {
   };
 
   const showNotification = () => {
-    PushNotification.localNotification({
-      channelId: 'default-channel-id',
-      title: 'Carpe Diem',
-      message: 'Welcome to Coffee Shop App!',
-    });
-
     Alert.alert(
-      'Notification Sent',
-      'Local notification working!',
+      'Carpe Diem',
+      'Welcome to Coffee Shop App!',
     );
   };
 

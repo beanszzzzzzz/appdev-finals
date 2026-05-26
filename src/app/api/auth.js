@@ -1,49 +1,53 @@
-// Use global.API_BASE_URL if set (e.g., from App.js) so the app can point to different backends.
-// Default assumes Android emulator talking to localhost on port 8000.
-const BASE_URL = global.API_BASE_URL || 'http://192.168.174.124:8000/api';
-const options = {
-  headers: {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-  },
+import { CUSTOMER_API_BASE } from './config';
+const JSON_HEADERS = {
+  Accept: 'application/json',
+  'Content-Type': 'application/json',
 };
 
-export async function authLogin({ email, password }) {
-  const url = BASE_URL + '/login';
-  console.log('[authLogin] POST', url, { email });
-
-  const response = await fetch(url, {
-    method: 'POST',
-    ...options,
-    body: JSON.stringify({
-      email,
-      password,
-    }),
-  });
-  const data = await response.json();
-  console.log('[authLogin] response', response.status, data);
-
-  if (response.ok) {
-    return data;
-  } else {
-    throw new Error(data.message || 'Login failed');
-  }
+function fetchWithTimeout(url, opts, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...opts, signal: controller.signal })
+    .then(res => { clearTimeout(timer); return res; })
+    .catch(err => {
+      clearTimeout(timer);
+      if (err.name === 'AbortError') {
+        throw new Error('Request timed out. Check your connection.');
+      }
+      throw err;
+    });
 }
 
-export async function authRegister({ email, password }) {
-  const response = await fetch(BASE_URL + '/register', {
+export async function authLogin({ email, password }) {
+  const response = await fetchWithTimeout(CUSTOMER_API_BASE + '/login', {
     method: 'POST',
-    ...options,
-    body: JSON.stringify({
-      email,
-      password,
-    }),
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ email, password }),
   });
   const data = await response.json();
+  if (response.ok) return data;
+  throw new Error(data.error || data.message || 'Login failed');
+}
 
-  if (response.ok) {
-    return data;
-  } else {
-    throw new Error(data.message || 'Register failed');
-  }
+export async function authRegister({ name, email, password, phone, address }) {
+  const response = await fetchWithTimeout(CUSTOMER_API_BASE + '/register', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ name, email, password, phone, address }),
+  });
+  const data = await response.json();
+  if (response.ok) return data;
+  throw new Error(data.error || data.message || 'Register failed');
+}
+
+export async function authLogout({ customer_id }) {
+  const response = await fetchWithTimeout(CUSTOMER_API_BASE + '/logout', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ customer_id }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (response.ok) return data;
+  throw new Error(data.error || data.message || 'Logout failed');
 }

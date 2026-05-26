@@ -1,4 +1,5 @@
 import { CUSTOMER_API_BASE } from './config';
+import { safeJson } from './apiUtils';
 import type { LoginPayload, RegisterPayload, LogoutPayload } from '../../types';
 
 const JSON_HEADERS = {
@@ -29,7 +30,7 @@ export async function authLogin({ email, password }: LoginPayload): Promise<any>
         headers: JSON_HEADERS,
         body: JSON.stringify({ email, password }),
     });
-    const data = await response.json();
+    const data = await safeJson(response);
     if (response.ok) return data;
     throw new Error(data.error || data.message || 'Login failed');
 }
@@ -46,7 +47,7 @@ export async function authRegister({
         headers: JSON_HEADERS,
         body: JSON.stringify({ name, email, password, phone, address }),
     });
-    const data = await response.json();
+    const data = await safeJson(response);
     if (response.ok) return data;
     throw new Error(data.error || data.message || 'Register failed');
 }

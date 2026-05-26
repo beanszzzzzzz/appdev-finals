@@ -47,55 +47,59 @@ const Login = () => {
   }, [isError, errorMessage]);
 
   useEffect(() => {
-  if (data) {
-    console.log('Logged in');
-  }
-}, [data]);
+    if (data && !(data.customer_id ?? data.customerId)) {
+      Alert.alert(
+        'Login failed',
+        'No customer profile is linked to this account. Please use your customer email login.',
+      );
+      dispatch(resetLogin());
+    }
+  }, [data, dispatch]);
 
   const onGoogleButtonPress = async () => {
-  try {
-    await GoogleSignin.hasPlayServices();
+    try {
+      await GoogleSignin.hasPlayServices();
 
-    // para maka choose og lain account every click
-    await GoogleSignin.signOut();
+      // para maka choose og lain account every click
+      await GoogleSignin.signOut();
 
-    const signInResult =
-      await GoogleSignin.signIn();
+      const signInResult =
+        await GoogleSignin.signIn();
 
-    const idToken =
-      signInResult.data?.idToken ||
-      signInResult.idToken;
+      const idToken =
+        signInResult.data?.idToken ||
+        signInResult.idToken;
 
-    if (!idToken) {
-      throw new Error(
-        'No ID token found',
+      if (!idToken) {
+        throw new Error(
+          'No ID token found',
+        );
+      }
+
+      const googleCredential =
+        auth.GoogleAuthProvider.credential(
+          idToken,
+        );
+
+      const userCredential =
+        await auth().signInWithCredential(
+          googleCredential,
+        );
+
+      Alert.alert(
+        'Google Sign-In',
+        'Google sign-in is not linked to a customer profile in this app yet. Please sign in with your customer email and password.',
+      );
+
+    } catch (error) {
+      console.log(error);
+
+      Alert.alert(
+        'Google Sign-In Error',
+        error.message,
       );
     }
-
-    const googleCredential =
-      auth.GoogleAuthProvider.credential(
-        idToken,
-      );
-
-    const userCredential =
-      await auth().signInWithCredential(
-        googleCredential,
-      );
-
-    dispatch({
-  type: 'GOOGLE_LOGIN_SUCCESS',
-  payload: userCredential.user,
-});
-
-  } catch (error) {
-    console.log(error);
-
-    Alert.alert(
-      'Google Sign-In Error',
-      error.message,
-    );
-  }
-};
+  };
 
   return (
     <View style={styles.container}>

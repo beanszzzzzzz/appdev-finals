@@ -1,7 +1,7 @@
-import { call, put, select, takeLatest } from 'redux-saga/effects';
+import { call, select, takeLatest } from 'redux-saga/effects';
 import { registerFcmToken } from '../api/auth';
 import type { RootState } from '../../types';
-import { SET_FCM_TOKEN, REGISTER_FCM_TOKEN } from './actions';
+import { SET_FCM_TOKEN, REGISTER_FCM_TOKEN, USER_LOGIN_COMPLETED } from './actions';
 
 function* syncFcmToken() {
     try {
@@ -19,6 +19,6 @@ function* syncFcmToken() {
 }
 
 export function* watchFcmToken() {
-    // Send token when it is first received or refreshed
-    yield takeLatest([SET_FCM_TOKEN, REGISTER_FCM_TOKEN], syncFcmToken);
+    // Send token on first receipt, refresh, or after login (so the token is always registered)
+    yield takeLatest([SET_FCM_TOKEN, REGISTER_FCM_TOKEN, USER_LOGIN_COMPLETED], syncFcmToken);
 }

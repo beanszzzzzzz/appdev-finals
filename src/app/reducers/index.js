@@ -4,13 +4,16 @@ import createSagaMiddleware from 'redux-saga';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import auth from '../reducers/auth';
+import products from '../reducers/products';
+import orders from '../reducers/orders';
+import notifications from '../reducers/notifications';
 
 // Config
 const sagaMiddleware = createSagaMiddleware();
 const rootPersistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  blacklist: ['auth'],
+  blacklist: ['auth', 'notifications'],
 };
 
 const authPersistConfig = {
@@ -22,6 +25,9 @@ const authPersistConfig = {
 // Combine Reducers
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, auth),
+  products,
+  orders,
+  notifications,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);

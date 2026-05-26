@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { userRegister, resetLogin } from '../../app/reducers/auth';
 import { ROUTES } from '../../utils';
 
 const Register = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const { isLoading, isError, errorMessage, data } = useSelector(state => state.auth);
   const navigation = useNavigation();
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(resetLogin());
+  }, []);
 
   useEffect(() => {
     if (isError) {
@@ -21,21 +28,44 @@ const Register = () => {
 
   useEffect(() => {
     if (data) {
-      dispatch(resetLogin());
-      Alert.alert('Success', 'Account created!', [
+      Alert.alert('Success', 'Account created! Please log in.', [
         {
           text: 'OK',
-          onPress: () => navigation.reset({ index: 0, routes: [{ name: ROUTES.LOGIN }] }),
+          onPress: () => {
+            dispatch(resetLogin());
+            navigation.navigate(ROUTES.LOGIN);
+          },
         },
       ]);
     }
   }, [data, navigation]);
 
+  const handleRegister = () => {
+    if (!name || !email || !password || !phone || !address) {
+      Alert.alert('Error', 'All fields are required.');
+      return;
+    }
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters.');
+      return;
+    }
+    dispatch(userRegister({ name, email, password, phone, address }));
+  };
+
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
         <Text style={styles.title}>Create Account</Text>
         <Text style={styles.subtitle}>Join Carpe Diem Coffee Shop</Text>
+
+        <Text style={styles.label}>Full Name</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Full Name"
+          placeholderTextColor="#a0856c"
+          value={name}
+          onChangeText={setName}
+        />
 
         <Text style={styles.label}>Email Address</Text>
         <TextInput
@@ -63,9 +93,28 @@ const Register = () => {
           </TouchableOpacity>
         </View>
 
+        <Text style={styles.label}>Phone Number</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Phone Number"
+          placeholderTextColor="#a0856c"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+        />
+
+        <Text style={styles.label}>Address</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Address"
+          placeholderTextColor="#a0856c"
+          value={address}
+          onChangeText={setAddress}
+        />
+
         <TouchableOpacity
           style={styles.button}
-          onPress={() => dispatch(userRegister({ email, password }))}
+          onPress={handleRegister}
           disabled={isLoading}
         >
           <Text style={styles.buttonText}>{isLoading ? 'Registering...' : 'Register'}</Text>
@@ -78,16 +127,17 @@ const Register = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: '#f5f0eb',
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 30,
   },
   card: {
     backgroundColor: '#ffffff',

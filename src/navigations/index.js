@@ -8,7 +8,9 @@ import MainNav from './MainNav';
 
 export default () => {
   const isDarkMode = useColorScheme() === 'dark';
-  const isLoggedIn = useSelector(state => !!state.auth.data);
+  const isLoggedIn = useSelector(
+    state => !!(state.auth.data?.customer_id ?? state.auth.data?.customerId),
+  );
 
   useEffect(() => {
     if (Platform.OS === 'android') {
